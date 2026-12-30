@@ -24,7 +24,14 @@ npx skills add KanoCifer/nomu-skills --skill <skill-name>
 
 | 技能 | 适用场景 |
 | --- | --- |
+| [`noon-store-briefing`](./skills/noon-store-briefing/SKILL.md) | 店铺日报与健康巡检：只读汇总销量走势、热销商品、账号健康风险、未在售异常商品与失败任务 |
+| [`noon-draft-polisher`](./skills/noon-draft-polisher/SKILL.md) | 采集草稿补全：生成英文与阿拉伯文文案、匹配 Noon 类目与品牌、上传图片并配置售价与 FBP 库存 |
+| [`noon-offer-doctor`](./skills/noon-offer-doctor/SKILL.md) | 在售商品排查与修复：查明下架与审核受阻原因，预览确认后改文案、调价促销、补条码或批量隐藏恢复 |
 | [`noon-offer-images`](./skills/noon-offer-images/SKILL.md) | 更换、调整顺序或删减 Noon 在售商品图片，修改前先预览确认再保存 |
+| [`noon-publish-ops`](./skills/noon-publish-ops/SKILL.md) | 安全上架与任务排障：核对店铺与草稿信息后提交上架，定位失败环节并协助修复、重试或取消 |
+| [`noon-catalog-duplicate`](./skills/noon-catalog-duplicate/SKILL.md) | 合规复制与跟卖：评估源商品风险、按需替换品牌类目与条码，支持本机上架或转发给团队其他电脑 |
+| [`noon-fbn-asn-grabber`](./skills/noon-fbn-asn-grabber/SKILL.md) | FBN 送仓抢约：查看可约货件与仓库、演练目标日期仓位，并创建、修改、重试或取消自动抢约任务 |
+| [`noon-team-sync`](./skills/noon-team-sync/SKILL.md) | 同步组协同：查看团队在线电脑、定向转发本地草稿，以及浏览并认领共享中转站里的采集商品 |
 | [`nomu-cross-store`](./skills/nomu-cross-store/SKILL.md) | 多店铺与团队协作：跨店查数、认领共享采集商品、转发草稿、复制铺货、改商品、上架与预约 FBN 送仓 |
 
 ## 目录结构
