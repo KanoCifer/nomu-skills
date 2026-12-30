@@ -30,6 +30,12 @@ description: <清晰说明技能做什么、何时触发，以及依赖的 Nomu 
 | 节点与店铺 | `nomu_store_status` | `store:read` | 否 |
 | 节点与店铺 | `nomu_sales_report` | `store:read` | 否 |
 | 节点与店铺 | `nomu_store_reputation` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_finance_soa` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_finance_transactions` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_sales_orders` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_compliance_violations` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_returns_analysis` | `store:read` | 否 |
+| 财务与经营分析 | `nomu_store_reviews` | `store:read` | 否 |
 | 商品目录与 Offer | `nomu_catalog_search` | `store:read` | 否 |
 | 商品目录与 Offer | `nomu_offer_diagnose` | `store:read` | 否 |
 | 商品目录与 Offer | `nomu_offer_edit_preview` | `store:read` | 否 |

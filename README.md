@@ -26,6 +26,8 @@ npx skills add KanoCifer/nomu-skills --skill <skill-name>
 | --- | --- |
 | [`ask-nomu`](./skills/ask-nomu/SKILL.md) | 新手引导与能力导航：检查电脑与店铺连接状态，用通俗电商语言介绍 Nomu 各项能力与提问示例，并按目标衔接对应操作流程 |
 | [`noon-store-briefing`](./skills/noon-store-briefing/SKILL.md) | 店铺日报与健康巡检：只读汇总销量走势、热销商品、账号健康风险、未在售异常商品与失败任务 |
+| [`noon-finance-reconcile`](./skills/noon-finance-reconcile/SKILL.md) | 财务对账与订单核算：查看月度结余与费用占比、结算账单与打款周期、单笔订单扣费/税费拆分与销售订单明细 |
+| [`noon-returns-reviews`](./skills/noon-returns-reviews/SKILL.md) | 退货归因、评价与合规排查：深挖高可控退货商品原因与买家留言、店铺/商品差评与履约扣分，以及政策违规详情与整改清单 |
 | [`noon-draft-polisher`](./skills/noon-draft-polisher/SKILL.md) | 采集草稿补全：生成英文与阿拉伯文文案、匹配 Noon 类目与品牌、上传图片并配置售价与 FBP 库存 |
 | [`noon-offer-doctor`](./skills/noon-offer-doctor/SKILL.md) | 在售商品排查与修复：查明下架与审核受阻原因，预览确认后改文案、调价促销、补条码或批量隐藏恢复 |
 | [`noon-offer-images`](./skills/noon-offer-images/SKILL.md) | 更换、调整顺序或删减 Noon 在售商品图片，修改前先预览确认再保存 |
