@@ -34,6 +34,7 @@ npx skills add KanoCifer/nomu-skills --skill <skill-name>
 | [`noon-fbn-asn-grabber`](./skills/noon-fbn-asn-grabber/SKILL.md) | FBN 送仓抢约：查看可约货件与仓库、演练目标日期仓位，并创建、修改、重试或取消自动抢约任务 |
 | [`noon-team-sync`](./skills/noon-team-sync/SKILL.md) | 同步组协同：查看团队在线电脑、定向转发本地草稿，以及浏览并认领共享中转站里的采集商品 |
 | [`nomu-cross-store`](./skills/nomu-cross-store/SKILL.md) | 多店铺与团队协作：跨店查数、认领共享采集商品、转发草稿、复制铺货、改商品、上架、创建与预约 FBN 送仓 |
+| [`nomu-visual-report`](./skills/nomu-visual-report/SKILL.md) | 可视化 HTML 报告（需 Node.js 20+）：将店铺体检、多店对比、异常商品 Diff、换图预览、FBN 拆单或 AI 自编看板生成单页离线交互 HTML |
 
 ## 目录结构
 
