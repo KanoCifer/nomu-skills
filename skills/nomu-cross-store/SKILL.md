@@ -1,11 +1,11 @@
 ---
 name: nomu-cross-store
-description: 在多店铺、多台电脑之间查看店铺数据、认领团队共享采集商品、把草稿或商品发给其他店铺、修改在售商品、上架或预约 FBN 送仓。当用户需要跨店对比、跨店铺货、认领共享商品、转发草稿或在团队多店铺间协同操作时使用。
+description: 在多店铺、多台电脑之间查看店铺数据、认领团队共享采集商品、把草稿或商品发给其他店铺、修改在售商品、上架、创建或预约 FBN 送仓。当用户需要跨店对比、跨店铺货、认领共享商品、转发草稿或在团队多店铺间协同操作时使用。
 ---
 
 # Nomu 跨店铺与团队协作
 
-在多台已连接 Nomu 的浏览器之间，安全完成跨店铺查数据、领共享商品、发草稿、复制铺货、改商品信息、上架和预约 FBN 送仓。
+在多台已连接 Nomu 的浏览器之间，安全完成跨店铺查数据、领共享商品、发草稿、复制铺货、改商品信息、上架、创建及预约 FBN 送仓。
 
 ## 沟通方式
 
@@ -19,13 +19,13 @@ description: 在多店铺、多台电脑之间查看店铺数据、认领团队�
 - **显式指定目标浏览器**：调用浏览器端工具时始终显式传入 `target_device_id`，避免误操作默认浏览器。
 - **按影响范围决定是否先确认**：
   - **只读查询**：直接执行。
-  - **修改在售商品、转发草稿、复制商品、认领共享商品、上架新商品、操作任务或预约 FBN 送仓**：执行前先用业务语言向用户确认操作对象（哪台电脑上的哪个店铺、涉及哪些商品）和改动内容，经用户明确同意后再执行。
+  - **修改在售商品、转发草稿、复制商品、认领共享商品、上架新商品、操作任务、创建或预约 FBN 送仓**：执行前先用业务语言向用户确认操作对象（哪台电脑上的哪个店铺、涉及哪些商品）和改动内容，经用户明确同意后再执行。
   - **跨成员写操作**：目标电脑必须在 Nomu 扩展本机开启「允许同组远程写入」（内部对应 `nomu_allow_group_agent_write`）。
 - **避免盲目重试写操作**：调用 `nomu_offer_update` 时始终传 `idempotency_key`；遇到失败先查原因或用 `nomu_task_status` 核对结果。
 
 ## 工具速查（内部参考）
 
-除 `nomu_list_nodes` 和 `nomu_asset_upload_ticket` 外，其余 21 个工具均支持可选参数 `target_device_id`。
+除 `nomu_list_nodes` 和 `nomu_asset_upload_ticket` 外，其余 23 个工具均支持可选参数 `target_device_id`。
 
 ### 团队共享与跨浏览器传输
 
@@ -45,7 +45,7 @@ description: 在多店铺、多台电脑之间查看店铺数据、认领团队�
 | 类目、品牌与仓库 | `nomu_taxonomy_and_brand` | `store:read` | 按 `operation` 分步查询，不一次性返回完整类目树 |
 | 在售商品查询与预览 | `nomu_catalog_search` / `nomu_offer_diagnose` / `nomu_offer_edit_preview` | `store:read` | `per_page` 上限 20；`edit_preview` 仅预览不保存 |
 | 本地商品草稿 | `nomu_draft_list` / `nomu_draft_get` | `store:read` | `limit` 上限 30，列表不含图片原文件 |
-| 任务进度与 FBN 送仓 | `nomu_task_status` / `nomu_asn_overview` | `store:read`（ASN 支持 `store:read` 或 `store:asn`，需开通 FBN ASN 权益） | `limit` 上限 30 |
+| 任务进度与 FBN 送仓 | `nomu_task_status` / `nomu_asn_overview` / `nomu_asn_create_preview` | `store:read`（ASN 支持 `store:read` 或 `store:asn`，需开通 FBN ASN 权益） | `limit` 上限 30；支持查送仓概况、可入仓目录、库容及建单拆单预检 |
 
 ### 跨店铺修改与提交（写操作）
 
@@ -58,6 +58,7 @@ description: 在多店铺、多台电脑之间查看店铺数据、认领团队�
 | `nomu_task_action` | `store:write` | 必填 `task_id`、`kind`（`publish` / `duplicate`）、`action`（`retry` / `cancel`） |
 | `nomu_duplicate_enqueue` | `store:write` | 可选 `sync_to`，把复制的商品直接发往团队其他浏览器 |
 | `nomu_publish_enqueue` | `store:publish` | 支持 `partner_code` 与 `country` 双重核对；草稿需已配好目标店铺发布信息 |
+| `nomu_asn_create` | `store:asn`（需 FBN ASN 权益） | 支持 `partner_code` 与 `country` 核对；创建前先经 `nomu_asn_create_preview` 预检并确认，支持尺寸补全回写与按路由规则自动拆单 |
 | `nomu_asn_manage` | `store:asn`（需 FBN ASN 权益） | 支持 `partner_code` 与 `country` 核对，防跨店误建预约任务 |
 
 > 相关只读资源：`nomu://store/active`、`nomu://nodes/group`、`nomu://tasks/recent`。
@@ -101,7 +102,7 @@ description: 在多店铺、多台电脑之间查看店铺数据、认领团队�
   2. 经用户确认后，调用 `nomu_duplicate_enqueue(target_device_id=SOURCE_ID, source_psku=..., target_partner_sku=..., sync_to=DEST_ID)`（按需传入 `barcode`、`brand`、`category`）。
   3. 用 `nomu_task_status(target_device_id=SOURCE_ID, kind="duplicate", task_id=...)` 跟踪完成状态并汇报。
 
-### 4. 跨店铺改商品与预约 FBN 送仓
+### 4. 跨店铺改商品、创建与预约 FBN 送仓
 
 - **修改商品文字、价格或条码**（仅换图时优先使用 `noon-offer-images`）：
   1. 调用 `nomu_store_status(target_device_id=TARGET_ID)` 核对店铺与登录状态。
@@ -110,9 +111,13 @@ description: 在多店铺、多台电脑之间查看店铺数据、认领团队�
 - **批量上下架（启停在售状态）**：
   1. 先用 `nomu_catalog_search` 或 `nomu_offer_diagnose` 核对商品清单。
   2. 经用户确认后，每批最多 20 个调用 `nomu_offer_toggle_plp(target_device_id=TARGET_ID, items=[...])`。
+- **创建 FBN 送仓单（ASN）**（完整建单与尺寸补全流程见 `noon-fbn-asn-create`）：
+  1. 调用 `nomu_store_status(target_device_id=TARGET_ID)` 核对店铺；如需检索可入仓商品或库容，调用 `nomu_asn_overview(target_device_id=TARGET_ID, view="catalog" | "storage")`。
+  2. 调用 `nomu_asn_create_preview(target_device_id=TARGET_ID, items=[...])` 预检商品、库容、缺失尺寸与自动拆单方案；若有缺失尺寸，请卖家补齐长宽高（cm）和重量（kg）后再次预检。
+  3. 向用户确认店铺、商品数量、补齐尺寸、拆单方案及是否封单后，调用 `nomu_asn_create` 并显式传入 `target_device_id`、`partner_code` 与 `country`。
 - **预约 FBN 送仓时段**：
-  1. 调用 `nomu_asn_overview(target_device_id=TARGET_ID, view="summary" | "shipments" | "warehouses" | "preview")` 查看可预约货件、仓库与可选时段。
-  2. 向用户确认目标店铺、ASN 单号、仓库、日期和时段偏好后，调用 `nomu_asn_manage` 并显式传入 `partner_code` 与 `country`。
+  1. 调用 `nomu_asn_overview(target_device_id=TARGET_ID, view="summary" | "asn_list" | "shipments" | "warehouses" | "preview")` 查看可预约货件、仓库与可选时段。
+  2. 向用户确认目标店铺、ASN 单号、仓库、日期和时段偏好后，调用 `nomu_asn_manage` 并显式传入 `target_device_id`、`partner_code` 与 `country`。
 
 ## 异常处理
 

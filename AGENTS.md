@@ -45,6 +45,8 @@ description: <清晰说明技能做什么、何时触发，以及依赖的 Nomu 
 | 任务与上架 | `nomu_publish_enqueue` | `store:publish` | 是 |
 | 任务与上架 | `nomu_duplicate_enqueue` | `store:write` | 是 |
 | FBN ASN | `nomu_asn_overview` | `store:read` 或 `store:asn`（需 `fbn_asn` 权益） | 否 |
+| FBN ASN | `nomu_asn_create_preview` | `store:read` 或 `store:asn`（需 `fbn_asn` 权益） | 否 |
+| FBN ASN | `nomu_asn_create` | `store:asn`（需 `fbn_asn` 权益） | 是 |
 | FBN ASN | `nomu_asn_manage` | `store:asn`（需 `fbn_asn` 权益） | 是 |
 | 同步组与云端池 | `nomu_draft_deliver` | `group:write` | 是 |
 | 同步组与云端池 | `nomu_cloud_pool_list` | `group:read` | 否 |

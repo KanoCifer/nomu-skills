@@ -22,13 +22,13 @@ description: 查看 Noon FBN 送仓货件与可约仓库，先演练目标日期
 ### 1. 核对店铺与现有抢约概况
 
 1. 调用 `nomu_store_status` 确认当前激活店铺（`country`、`partnerCode`）与登录态一致。
-2. 调用 `nomu_asn_overview`（`view: "summary"`, `limit: 20`）查看当前抢约任务数量、各状态分布、轮询档位与限流冷却状态，简洁汇报给用户。
+2. 调用 `nomu_asn_overview`（`view: "summary"`, `limit: 20`）查看当前抢约任务数量、各状态分布、轮询档位与限流冷却状态，简洁汇报给用户。如需一并核对全部送仓单列表或库容概况，可按需调用 `nomu_asn_overview`（`view: "asn_list"` 或 `view: "storage"`）。
 
 ### 2. 查询可约货件、仓库并先做仓位演练
 
 新建或调整抢约任务前，按顺序只读核查：
 
-1. 若用户未提供货件编号，调用 `nomu_asn_overview`（`view: "shipments"`）列出当前可预约的 FBN 货件供用户选择。
+1. 若用户未提供货件编号，调用 `nomu_asn_overview`（`view: "shipments"`）列出当前可预约的 FBN 货件供用户选择。如果用户尚未创建送仓单（ASN），可先转用 `noon-fbn-asn-create` 流程完成预检并建单。
 2. 调用 `nomu_asn_overview`（`view: "warehouses"`, `asn_id: "<asn_nr>"`）获取该货件支持的仓库列表，确保目标仓库有效。
 3. 调用 `nomu_asn_overview`（`view: "preview"`, `asn_id: "<asn_nr>"`, `target_dates: ["YYYY-MM-DD", ...]`, `preferred_warehouse: "..."`）模拟检查当前仓位情况，将可约结果反馈给用户。
 

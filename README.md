@@ -1,6 +1,6 @@
 # nomu-skills
 
-Nomu 配套 AI 技能仓库。安装后，可以直接让 AI 助手帮你给 Noon 在售商品换图、查看多店铺数据、认领团队共享商品、转发草稿、上架商品或预约 FBN 送仓。
+Nomu 配套 AI 技能仓库。安装后，可以直接让 AI 助手帮你给 Noon 在售商品换图、查看多店铺数据、认领团队共享商品、转发草稿、上架商品、创建 FBN 送仓单或预约 FBN 送仓。
 
 ## 使用前提
 
@@ -30,9 +30,10 @@ npx skills add KanoCifer/nomu-skills --skill <skill-name>
 | [`noon-offer-images`](./skills/noon-offer-images/SKILL.md) | 更换、调整顺序或删减 Noon 在售商品图片，修改前先预览确认再保存 |
 | [`noon-publish-ops`](./skills/noon-publish-ops/SKILL.md) | 安全上架与任务排障：核对店铺与草稿信息后提交上架，定位失败环节并协助修复、重试或取消 |
 | [`noon-catalog-duplicate`](./skills/noon-catalog-duplicate/SKILL.md) | 合规复制与跟卖：评估源商品风险、按需替换品牌类目与条码，支持本机上架或转发给团队其他电脑 |
+| [`noon-fbn-asn-create`](./skills/noon-fbn-asn-create/SKILL.md) | FBN 送仓建单：预检入仓商品与库容、补齐缺失包装尺寸与重量、按路由规则预览自动拆单方案，确认后创建送仓单（草稿或封单） |
 | [`noon-fbn-asn-grabber`](./skills/noon-fbn-asn-grabber/SKILL.md) | FBN 送仓抢约：查看可约货件与仓库、演练目标日期仓位，并创建、修改、重试或取消自动抢约任务 |
 | [`noon-team-sync`](./skills/noon-team-sync/SKILL.md) | 同步组协同：查看团队在线电脑、定向转发本地草稿，以及浏览并认领共享中转站里的采集商品 |
-| [`nomu-cross-store`](./skills/nomu-cross-store/SKILL.md) | 多店铺与团队协作：跨店查数、认领共享采集商品、转发草稿、复制铺货、改商品、上架与预约 FBN 送仓 |
+| [`nomu-cross-store`](./skills/nomu-cross-store/SKILL.md) | 多店铺与团队协作：跨店查数、认领共享采集商品、转发草稿、复制铺货、改商品、上架、创建与预约 FBN 送仓 |
 
 ## 目录结构
 
