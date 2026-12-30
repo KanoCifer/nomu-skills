@@ -38,6 +38,7 @@ nomu-skills/
 
 | 技能 | 说明 | 所需 Scope |
 | --- | --- | --- |
+| [`nomu-cross-store`](./skills/nomu-cross-store/SKILL.md) | 同步组（Group）内跨店铺、多设备节点安全读写、云端池认领、草稿投递、复制转发、上架与 ASN 调度 | `group:read`, `group:write`, `store:*`（按操作） |
 | [`noon-offer-images`](./skills/noon-offer-images/SKILL.md) | 更换、重排或精简 Noon 线上在售商品图片（支持本地图上传与 Noon CDN 自动归一化） | `store:read`, `store:write` |
 
 ## License
