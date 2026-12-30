@@ -1,26 +1,31 @@
 ---
 name: noon-offer-images
-description: 更换、重排或精简 Noon 线上在售商品的图片。支持本地图片（经 nomu_asset_upload_ticket 上传）、公网 https 图链与既有 Noon CDN 图混排，执行前强制预览 imagePlan 并经用户确认后再幂等写入。当用户要求给线上 Noon 商品换图、换主图、调整图片顺序、删掉某张附图或修复图片 QC 问题时触发。
+description: 更换、调整顺序或删减 Noon 在售商品的图片。支持使用本地图片、网络图片链接或保留现有商品图，修改前会先预览调整结果，经用户确认后再保存。当用户要求给 Noon 商品换图、换主图、调整图片顺序、删掉某张附图或修复图片审核问题时使用。
 ---
 
-# Noon 线上商品换图
+# Noon 在售商品换图
 
-通过 Nomu CloudMCP 安全替换已上架 Noon Offer 的图片（`image_url_1..7`），自动复用既有 Noon CDN 图、将新图归一化并上传至 Noon CDN。
+安全替换已上架 Noon 商品的主图和附图（最多 7 张）。保留的原图会自动复用，新增图片会自动整理并上传到 Noon。
 
-## 前置条件与权限
+## 沟通方式
 
-- 所需 OAuth Scope：`store:read`、`store:write`
-- 至少一台安装 Nomu 扩展并登录目标 Noon 店铺的浏览器节点在线（多节点授权时先调 `nomu_list_nodes` 确定 `target_device_id`）
-- 风险等级：`L2`（写入远端 Noon 商品内容，执行真实写入前必须经用户确认）
+- 与用户确认、汇报结果和说明异常时，只使用业务语言：店铺名称与站点、商品标题或 SKU、主图和附图顺序（保留几张、新增几张、移除几张）。
+- 不要向用户提及工具名、内部字段名（如 `imagePlan`、`zskuImages`、`savedParts`、`idempotency_key`）、上传凭证、接口路径、OAuth 权限或底层错误码，除非用户主动询问。
 
-## 执行流程
+## 前置条件
 
-### 1. 核对店铺并定位目标 Offer
+- 当前连接具备店铺读取与编辑权限（`store:read`、`store:write`）。
+- 至少有一台安装 Nomu 扩展并登录目标 Noon 店铺的浏览器在线（多浏览器场景先调 `nomu_list_nodes` 确定 `target_device_id`）。
+- 属于线上商品修改操作，真实保存前必须由用户明确确认。
 
-1. 调用 `nomu_store_status` 确认当前激活店铺（`country`、`partnerCode`）与登录态一致。
-2. 若用户只给了关键词、标题或 `partner_sku`，调用 `nomu_catalog_search` 找到准确的 `offer_code` / `pskuCode`。
+## 执行步骤
 
-### 2. 读取当前图片基线
+### 1. 核对店铺并找到目标商品
+
+1. 调用 `nomu_store_status` 确认当前激活店铺（`country`、`partnerCode`）与浏览器登录状态一致。
+2. 若用户只提供了关键词、商品标题或 `partner_sku`，调用 `nomu_catalog_search` 查出对应的 `offer_code` / `pskuCode`。
+
+### 2. 读取当前商品图片
 
 调用 `nomu_offer_edit_preview`（不传 `patch`）：
 
@@ -30,15 +35,15 @@ description: 更换、重排或精简 Noon 线上在售商品的图片。支持�
 }
 ```
 
-从返回结果读取 `snapshot.images`（按 `image_url_1..10` 顺序排列的既有 Noon CDN URL），向用户列出当前图位编号与数量。
+从返回结果读取 `snapshot.images`，向用户简洁列出当前图片数量和顺序（第 1 张为主图，其余为附图）。
 
-### 3. 准备目标图片 URL（1–7 张）
+### 3. 准备新图片列表（1 到 7 张）
 
-按图片来源分别处理：
+按图片来源分别处理（上传和转换细节在内部完成，无需向用户展开）：
 
-- **保留/重排既有图片**：直接复用 `snapshot.images` 中的 `https://f.nooncdn.com/...` URL，扩展会自动识别并跳过重复上传。
+- **保留或调整现有图片**：直接复用 `snapshot.images` 中已有的 `https://f.nooncdn.com/...` 链接，系统会自动跳过重复上传。
 - **本地图片文件**：
-  1. 调用 `nomu_asset_upload_ticket`（`max_files` 设为待上传张数，上限 20；票据有效期 5 分钟）。
+  1. 调用 `nomu_asset_upload_ticket`（`max_files` 设为待上传张数，上限 20；凭证 5 分钟内有效）。
   2. 按返回的 `upload_url` 与 `ticket` 用 `curl` 逐张上传：
      ```bash
      curl -sS -X POST \
@@ -46,17 +51,17 @@ description: 更换、重排或精简 Noon 线上在售商品的图片。支持�
        -F "file=@/abs/path/to/image.jpg" \
        "<upload_url>"
      ```
-  3. 收集每张返回的 `https://` URL（单张 ≤ 8 MB，支持 `jpeg`/`png`/`gif`/`webp`）。
-- **公网 `https://` 图片链接**：直接放入 `patch.images`，扩展会在真实保存时自动拉取、按 Noon 官方下限归一化（宽 ≥ 660 px、宽高比 ≥ 0.5、≤ 10 MB JPEG）并上传至 Noon CDN。
+  3. 收集每张返回的 `https://` 链接（单张不超过 8 MB，支持 `jpeg`、`png`、`gif`、`webp`）。
+- **网络图片链接**：直接放入 `patch.images`，保存时会自动拉取、按 Noon 规格整理并上传。
 
-### 4. 构造 `patch.images` 并 Dry-Run 预览
+### 4. 预览调整结果并请用户确认
 
-输入规则：
-- 必须是包含 **1–7** 个元素的数组；不允许空数组，不允许重复 URL，只接受 `https://`。
-- 每项可为 URL 字符串，或 `{ "url": "https://...", "is_primary": true }`（最多标记一张为主图，自动置入 `image_url_1`）。
-- 缩减图片数量时，扩展会自动将尾部旧槽位设为空串 `""` 清除。
+提交参数约束：
+- 列表需包含 1 到 7 张图片，不能为空，不能包含重复链接，仅支持 `https://`。
+- 每项可填图片链接字符串，或 `{ "url": "https://...", "is_primary": true }`（最多标记一张为主图，自动排到第 1 位）。
+- 减少图片数量时，多余的旧图位会自动清空。
 
-调用 `nomu_offer_edit_preview`（或 `nomu_offer_update` 且 `dry_run: true`）做无副作用预览：
+调用 `nomu_offer_edit_preview`（或 `nomu_offer_update` 并设 `dry_run: true`）生成预览：
 
 ```json
 {
@@ -70,14 +75,13 @@ description: 更换、重排或精简 Noon 线上在售商品的图片。支持�
 }
 ```
 
-向用户清晰展示：
-- 目标店铺与 Offer（`offerCode` / `partnerSku` / `skuParent`）
-- 新旧图片槽位对照（`imagePlan.toReuseFromNoonCdn`、`imagePlan.toUploadToNoonCdn`、`imagePlan.clearedSlots`）
-- `plan` 中 `zskuImages.attributes` 的具体槽位变更
+向用户清晰展示以下业务信息并请求确认：
+- 目标店铺和商品（店铺、站点、商品名称或 SKU）
+- 调整后的图片安排：哪张设为主图，保留哪些原图，新增哪些图片，以及删除了哪几张旧图
 
-### 5. 用户确认后幂等写入
+### 5. 用户确认后保存
 
-**必须等待用户明确确认后**，再调用 `nomu_offer_update`：
+等待用户明确确认后，再调用 `nomu_offer_update`（附带唯一 `idempotency_key` 防止重试重复写入）：
 
 ```json
 {
@@ -89,13 +93,14 @@ description: 更换、重排或精简 Noon 线上在售商品的图片。支持�
 }
 ```
 
-写入完成后向用户汇报：
-- `savedParts`（确认包含 `zskuImages`）
-- `uploadedImages`（每张新图的 `sourceUrl` → `noonCdnUrl` 映射）
-- 若需与标题、卖点或价格一起修改，可合并在同一次 `patch` 中提交
+保存完成后，用简明的话向用户汇报：
+- 确认该商品的图片已更新，说明共保留了几张原图、新增了几张图、移除了几张旧图。
+- 若同时修改了标题、卖点或价格，一并说明已同步保存（这些字段可合并在同一次 `patch` 中提交）。
 
-## 异常与排障
+## 异常处理
 
-- `image_upload_failed`：某张外部图抓取、归一化或上传 Noon CDN 失败。扩展在调用 `zsku/upsert` 前已原子中止，线上商品未被部分改写；检查源 URL 可访问性或票据是否过期（5 分钟 TTL）后重试。
-- `invalid_argument`：检查 `patch.images` 是否为空、超过 7 张、含非 `https://` 协议、重复 URL 或多个 `is_primary: true`。
-- 店铺不一致报错：浏览器切换了 Noon 店铺，先回扩展确认激活店铺与浏览器登录店铺一致，再重新执行预览。
+内部捕获异常后，按下面方式向用户说明并给出可执行建议：
+
+- `image_upload_failed`：告知用户有图片无法读取、格式不符合要求或上传超时，原商品图片未被改动，建议检查图片是否可正常打开或换一张图重试（本地图需检查上传凭证是否在 5 分钟有效期内）。
+- `invalid_argument`：内部检查图片数量（1 到 7 张）、链接是否为 `https://`、有无重复链接或标记了多张主图；能自动修正则修正后重试，否则简明告知用户调整图片列表。
+- 店铺不一致：告知用户浏览器当前登录的 Noon 店铺与 Nomu 选中的店铺不一致，请先切回对应店铺后再重新预览。
