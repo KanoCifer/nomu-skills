@@ -36,7 +36,9 @@ nomu-skills/
 
 ## 技能列表
 
-待添加。
+| 技能 | 说明 | 所需 Scope |
+| --- | --- | --- |
+| [`noon-offer-images`](./skills/noon-offer-images/SKILL.md) | 更换、重排或精简 Noon 线上在售商品图片（支持本地图上传与 Noon CDN 自动归一化） | `store:read`, `store:write` |
 
 ## License
 
